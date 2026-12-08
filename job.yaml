@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello-python
+spec:
+  template:
+    spec:
+      containers:
+        - name: hello-python
+          image: cgpath0gen/hello-python:v1
+          imagePullPolicy: Always
+      restartPolicy: Never
+  backoffLimit: 0
