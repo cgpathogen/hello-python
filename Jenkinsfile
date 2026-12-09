@@ -9,6 +9,7 @@ pipeline {
     environment {
         IMAGE_NAME = 'cgpath0gen/hello-python'
         IMAGE_TAG = "ci-${BUILD_NUMBER}"
+        JOB_NAME = "hello-python-${BUILD_NUMBER}"
     }
 
     stages {
@@ -52,6 +53,31 @@ pipeline {
                         docker logout
                     '''
                 }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    sed -e "s|BUILD_ID|$BUILD_NUMBER|g" \
+                        -e "s|IMAGE_PLACEHOLDER|$IMAGE_NAME:$IMAGE_TAG|g" \
+                        job.yaml > job-rendered.yaml
+
+                    kubectl apply -f job-rendered.yaml
+                '''
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                sh '''
+                    kubectl wait \
+                        --for=condition=complete \
+                        --timeout=120s \
+                        job/$JOB_NAME
+
+                    kubectl logs job/$JOB_NAME
+                '''
             }
         }
     }
