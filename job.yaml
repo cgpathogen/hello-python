@@ -1,13 +1,14 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: hello-python
+  name: hello-python-BUILD_ID
 spec:
+  ttlSecondsAfterFinished: 3600
   template:
     spec:
       containers:
         - name: hello-python
-          image: cgpath0gen/hello-python:v1
+          image: IMAGE_PLACEHOLDER
           imagePullPolicy: Always
       restartPolicy: Never
   backoffLimit: 0
